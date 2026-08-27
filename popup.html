@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Netflix Ratings</title>
+  </head>
+  <body>
+    <main class="settings">
+      <header>
+        <h1><img src="icons/icon32.png" width="24" height="24" alt=""> Ratings</h1>
+      </header>
+
+      <div class="key-setting">
+        <div class="row-heading">
+          <label for="omdb-key">Clé OMDb</label>
+          <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noreferrer">Obtenir</a>
+        </div>
+        <div class="key-row">
+          <input id="omdb-key" type="password" autocomplete="off" placeholder="Clé API">
+          <button id="toggle-key" class="secondary compact" type="button" aria-label="Afficher ou masquer la clé">Voir</button>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div>
+          <label class="setting-row">
+            <input id="allocine-enabled" class="switch" type="checkbox">
+            <span>AlloCiné</span>
+          </label>
+        </div>
+
+        <div>
+          <label class="setting-row">
+            <input id="show-unavailable" class="switch" type="checkbox">
+            <span>Notes absentes</span>
+          </label>
+        </div>
+
+        <label class="setting-row" for="cache-days">
+          <span>Cache</span>
+          <select id="cache-days">
+            <option value="1">1 jour</option>
+            <option value="3">3 jours</option>
+            <option value="7">7 jours</option>
+            <option value="14">14 jours</option>
+            <option value="30">30 jours</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="clear-cache" class="secondary" type="button">Vider le cache</button>
+        <button id="save" class="primary" type="button">Enregistrer</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
