@@ -45,6 +45,20 @@
   line-height: 1;
 }
 
+.nr-clickable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.nr-clickable:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.nr-clickable:hover {
+  filter: brightness(1.12);
+}
+
 .nr-loading {
   opacity: 0;
 }

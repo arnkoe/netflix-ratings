@@ -60,6 +60,22 @@
     return 1 - levenshtein(left, right) / maxLength;
   }
 
+  function chooseImdbSuggestion(results, requestedTitle) {
+    if (!Array.isArray(results)) return null;
+    const ranked = results
+      .filter((item) => /^tt\d+$/.test(item?.id || "") && item.l)
+      .map((item) => ({ ...item, score: similarity(item.l, requestedTitle) }))
+      .sort((a, b) => b.score - a.score);
+    return ranked[0] && ranked[0].score >= 0.78 ? ranked[0] : null;
+  }
+
+  function parseWikidataTitle(data) {
+    const bindings = data?.results?.bindings;
+    if (!Array.isArray(bindings)) return null;
+    const value = bindings.find((item) => typeof item?.title?.value === "string")?.title?.value;
+    return value?.trim() || null;
+  }
+
   function decodeAllocinePath(className) {
     const token = String(className || "")
       .split(/\s+/)
@@ -125,12 +141,14 @@
 
   return {
     chooseAllocineResult,
+    chooseImdbSuggestion,
     decodeAllocinePath,
     decodeHtml,
     normalizeTitle,
     parseAllocineRating,
     parseAllocineSearch,
     parseOmdb,
+    parseWikidataTitle,
     similarity
   };
 });

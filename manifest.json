@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Netflix Ratings — IMDb & AlloCiné",
-  "version": "1.6.1",
+  "version": "1.6.3",
   "description": "Affiche les notes IMDb et AlloCiné sur les vignettes Netflix.",
   "permissions": [
     "storage"
@@ -9,6 +9,7 @@
   "host_permissions": [
     "https://www.omdbapi.com/*",
     "https://v2.sg.media-imdb.com/*",
+    "https://query.wikidata.org/*",
     "https://www.allocine.fr/*"
   ],
   "background": {

@@ -3,6 +3,13 @@ const Core = require("../core.js");
 
 assert.equal(Core.normalizeTitle("L’Été 36"), "ete 36");
 assert.equal(Core.similarity("Breaking Bad", "Breaking Bad"), 1);
+assert.equal(Core.chooseImdbSuggestion([
+  { id: "nm0000001", l: "International Title" },
+  { id: "tt1234567", l: "International Title" }
+], "International Title").id, "tt1234567");
+assert.equal(Core.chooseImdbSuggestion([
+  { id: "tt0000001", l: "Un autre titre" }
+], "International Title"), null);
 
 const encodedSeries = "ACrL3NACrlcmllcy9maWNoZXNlcmllX2dlbl9jc2VyaWU9MzUxNy5odG1s";
 assert.equal(
@@ -43,5 +50,12 @@ assert.deepEqual(Core.parseOmdb({
   matchedTitle: "Breaking Bad",
   year: "2008–2013"
 });
+
+assert.equal(Core.parseWikidataTitle({
+  results: {
+    bindings: [{ title: { type: "literal", "xml:lang": "fr", value: "Titre français" } }]
+  }
+}), "Titre français");
+assert.equal(Core.parseWikidataTitle({ results: { bindings: [] } }), null);
 
 console.log("core.test.js: OK");

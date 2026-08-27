@@ -8,14 +8,6 @@ const DEFAULT_SETTINGS = {
   cacheDays: 7
 };
 const CACHE_STORAGE_KEY = "ratingsCacheV2";
-const NETFLIX_OVERRIDES = {
-  // “Cash Queens” est le titre international de la série française “Les Lionnes”.
-  "81683591": {
-    omdbId: "tt34139155",
-    allocinePath: "/series/ficheserie_gen_cserie=1000000156.html",
-    allocineTitle: "Les Lionnes"
-  }
-};
 const inFlight = new Map();
 let cachePromise;
 
@@ -80,10 +72,9 @@ async function getRatingsUnshared(title, netflixId, cacheKey) {
   }
 
   const omdbKey = String(settings.omdbApiKey || "").trim();
-  const override = NETFLIX_OVERRIDES[netflixId] || null;
-  const omdbPromise = omdbKey ? fetchOmdb(title, omdbKey, override) : Promise.resolve(Core.parseOmdb(null));
+  const omdbPromise = omdbKey ? fetchOmdb(title, omdbKey) : Promise.resolve(Core.parseOmdb(null));
   const allocinePromise = settings.allocineEnabled
-    ? fetchAllocine(title, override).catch(() => ({ rating: null, url: null, matchedTitle: null }))
+    ? fetchAllocine(title, omdbPromise).catch(() => ({ rating: null, url: null, matchedTitle: null }))
     : Promise.resolve({ rating: null, url: null, matchedTitle: null });
 
   const [omdb, allocine] = await Promise.all([omdbPromise, allocinePromise]);
@@ -105,9 +96,9 @@ async function getRatingsUnshared(title, netflixId, cacheKey) {
   return value;
 }
 
-async function fetchOmdb(title, apiKey, override) {
-  let data = await requestOmdb(apiKey, override?.omdbId ? "i" : "t", override?.omdbId || title);
-  if (data.Response === "False" && !override?.omdbId && !/API key/i.test(data.Error || "")) {
+async function fetchOmdb(title, apiKey) {
+  let data = await requestOmdb(apiKey, "t", title);
+  if (data.Response === "False" && !/API key/i.test(data.Error || "")) {
     const imdbId = await findImdbId(title);
     if (imdbId) data = await requestOmdb(apiKey, "i", imdbId);
   }
@@ -135,37 +126,57 @@ async function findImdbId(title) {
   });
   if (!response.ok) return null;
   const data = await response.json();
-  const candidates = (Array.isArray(data.d) ? data.d : [])
-    .filter((item) => /^tt\d+$/.test(item.id || "") && item.l)
-    .map((item) => ({ ...item, score: Core.similarity(item.l, title) }))
-    .sort((a, b) => b.score - a.score);
-  return candidates[0] && candidates[0].score >= 0.78 ? candidates[0].id : null;
+  return Core.chooseImdbSuggestion(data.d, title)?.id || null;
 }
 
-async function fetchAllocine(title, override) {
-  if (override?.allocinePath) {
-    const detailUrl = new URL(override.allocinePath, "https://www.allocine.fr").href;
-    const detailResponse = await fetch(detailUrl, {
-      credentials: "omit",
-      headers: { "Accept-Language": "fr-FR,fr;q=0.9" }
-    });
-    if (!detailResponse.ok) throw new Error(`AlloCiné fiche HTTP ${detailResponse.status}`);
-    return {
-      rating: Core.parseAllocineRating(await detailResponse.text()),
-      url: detailUrl,
-      matchedTitle: override.allocineTitle || title
-    };
-  }
+async function findFrenchTitle(imdbId) {
+  if (!/^tt\d+$/.test(imdbId || "")) return null;
+  const url = new URL("https://query.wikidata.org/sparql");
+  url.searchParams.set("query", [
+    "SELECT ?title WHERE {",
+    `  ?item wdt:P345 "${imdbId}"; rdfs:label ?title.`,
+    '  FILTER(LANG(?title) = "fr")',
+    "} LIMIT 1"
+  ].join("\n"));
+  url.searchParams.set("format", "json");
+  const response = await fetch(url, {
+    credentials: "omit",
+    headers: { Accept: "application/sparql-results+json" }
+  });
+  if (!response.ok) return null;
+  return Core.parseWikidataTitle(await response.json());
+}
 
+async function searchAllocine(title) {
   const searchUrl = new URL("https://www.allocine.fr/rechercher/");
   searchUrl.searchParams.set("q", title);
-  const searchResponse = await fetch(searchUrl, {
+  const response = await fetch(searchUrl, {
     credentials: "omit",
     headers: { "Accept-Language": "fr-FR,fr;q=0.9" }
   });
-  if (!searchResponse.ok) throw new Error(`AlloCiné recherche HTTP ${searchResponse.status}`);
-  const searchHtml = await searchResponse.text();
-  const result = Core.chooseAllocineResult(Core.parseAllocineSearch(searchHtml), title);
+  if (!response.ok) throw new Error(`AlloCiné recherche HTTP ${response.status}`);
+  return Core.chooseAllocineResult(Core.parseAllocineSearch(await response.text()), title);
+}
+
+async function resolveImdbId(title, omdbPromise) {
+  try {
+    const omdb = await omdbPromise;
+    if (/^tt\d+$/.test(omdb.imdbId || "")) return omdb.imdbId;
+  } catch (_) {
+    // La recherche AlloCiné peut encore réussir même si OMDb est indisponible.
+  }
+  return findImdbId(title);
+}
+
+async function fetchAllocine(title, omdbPromise) {
+  let result = await searchAllocine(title);
+  if (!result) {
+    const imdbId = await resolveImdbId(title, omdbPromise);
+    const frenchTitle = imdbId ? await findFrenchTitle(imdbId) : null;
+    if (frenchTitle && Core.normalizeTitle(frenchTitle) !== Core.normalizeTitle(title)) {
+      result = await searchAllocine(frenchTitle);
+    }
+  }
   if (!result) return { rating: null, url: null, matchedTitle: null };
 
   const detailUrl = new URL(result.path, "https://www.allocine.fr").href;

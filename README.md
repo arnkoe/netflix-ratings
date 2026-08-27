@@ -6,6 +6,7 @@ Extension Chrome/Brave Manifest V3 qui ajoute, sur les vignettes de l’accueil 
 - AlloCiné, note spectateurs (sur 5)
 
 Chaque note apparaît seule dans une pastille ronde en haut à droite : jaune pour IMDb, bleue pour AlloCiné.
+Un clic sur une pastille ouvre la fiche IMDb ou AlloCiné correspondante dans un nouvel onglet.
 Les pastilles sont plates, sans ombre ni bordure. La page des paramètres utilise le rendu HTML natif du navigateur, sans feuille de style.
 Le logo reprend les deux pastilles de l’extension : jaune pour IMDb et bleue pour AlloCiné.
 
@@ -28,14 +29,14 @@ Une clé gratuite OMDb (limite annoncée : 1 000 requêtes par jour) est disponi
 - Une même œuvre n’est demandée qu’une fois et les résultats sont mis en cache (7 jours par défaut).
 - IMDb provient de l’API OMDb.
 - Lorsqu’OMDb ne reconnaît pas directement un titre récent, l’extension cherche son identifiant dans les suggestions IMDb puis interroge OMDb avec cet identifiant.
-- AlloCiné est lu, si activé, à partir des pages publiques de recherche et de fiche. Cette partie est expérimentale : les traductions de titres ou un changement de HTML peuvent produire une note indisponible.
+- AlloCiné est lu, si activé, à partir des pages publiques de recherche et de fiche. Si le titre affiché par Netflix n’est pas reconnu, l’extension retrouve automatiquement son libellé français dans Wikidata à partir de l’identifiant IMDb, puis relance la recherche.
 - Aucune donnée n’est envoyée à un serveur appartenant à cette extension. La clé OMDb est stockée avec `chrome.storage.sync` ; les notes en cache utilisent `chrome.storage.local`.
 
 ## Limites connues
 
 - OMDb peut renvoyer une œuvre homonyme lorsque Netflix ne fournit pas l’année dans la vignette.
 - L’extension affiche la note spectateurs AlloCiné, pas la note presse.
-- Une petite table de correspondance par identifiant Netflix corrige les titres internationaux qui ne sont pas reconnus par les recherches textuelles, dont `Cash Queens` / `Les Lionnes`.
+- La résolution des titres internationaux dépend de la présence d’un identifiant IMDb et d’un libellé français dans Wikidata. Elle ne repose sur aucune correspondance propre à une œuvre.
 - OMDb publie son contenu sous licence CC BY-NC 4.0 et n’est pas affilié à IMDb. Vérifiez les licences applicables avant tout usage commercial.
 
 ## Dépannage
@@ -44,4 +45,4 @@ Une clé gratuite OMDb (limite annoncée : 1 000 requêtes par jour) est disponi
 - Si une vignette reste sans badge, activez « Afficher les notes indisponibles avec — ».
 - Après avoir changé les réglages, rechargez l’onglet Netflix.
 
-Sources techniques : [documentation OMDb](https://www.omdbapi.com/), [clé OMDb](https://www.omdbapi.com/apikey.aspx), [jeux de données IMDb non commerciaux](https://developer.imdb.com/non-commercial-datasets/).
+Sources techniques : [documentation OMDb](https://www.omdbapi.com/), [clé OMDb](https://www.omdbapi.com/apikey.aspx), [jeux de données IMDb non commerciaux](https://developer.imdb.com/non-commercial-datasets/), [service de requêtes Wikidata](https://query.wikidata.org/).
