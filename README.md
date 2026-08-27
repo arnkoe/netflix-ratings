@@ -15,7 +15,7 @@ Le logo reprend les deux pastilles de l’extension : jaune pour IMDb et bleue p
 2. Ouvrez `chrome://extensions` (ou `brave://extensions`).
 3. Activez **Mode développeur**.
 4. Cliquez sur **Charger l’extension non empaquetée**.
-5. Sélectionnez le dossier `netflix-ratings-extension`.
+5. Sélectionnez le dossier `netflix-ratings`.
 6. Cliquez sur l’icône de l’extension, collez une clé OMDb, puis **Enregistrer**.
 7. Rechargez Netflix.
 
